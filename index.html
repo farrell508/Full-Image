@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Full Image</title>
+  <style>
+    body {
+      margin: 20px;
+      background: #111;
+      color: white;
+      text-align: center;
+      font-family: 'Noto Sans KR', sans-serif;
+    }
+    #inputArea {
+      padding: 20px;
+    }
+    input[type="text"], input[type="number"] {
+      margin: 10px;
+      padding: 10px;
+      font-size: 16px;
+      border-radius: 8px;
+      border: none;
+      font-family: 'Noto Sans KR', sans-serif;
+      width: 300px;
+      max-width: 90vw;
+    }
+    input[type="color"] {
+      margin: 10px;
+      padding: 0;
+      border: none;
+      border-radius: 8px;
+      width: 100px; /* 작게 조절 */
+      height: 40px;
+      cursor: pointer;
+      vertical-align: middle;
+    }
+    /* Hide default file input */
+    #imgFile {
+      display: none;
+    }
+    /* Custom file select button */
+    #fileLabel {
+      display: inline-block;
+      padding: 10px 20px;
+      background: #4caf50;
+      color: white;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 16px;
+      font-family: 'Noto Sans KR', sans-serif;
+      user-select: none;
+      transition: background-color 0.3s ease;
+    }
+    #fileLabel:hover {
+      background: #45a049;
+    }
+    /* File name display */
+    #fileName {
+    margin-left: 10px;
+    font-size: 14px;
+    font-family: 'Noto Sans KR', sans-serif;
+    vertical-align: middle;
+    max-width: 200px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    display: inline-block;
+    margin-bottom: 40px; 
+    }
+    button {
+      padding: 10px 20px;
+      font-size: 16px;
+      margin: 10px;
+      background: #4caf50;
+      border: none;
+      color: white;
+      border-radius: 8px;
+      cursor: pointer;
+      font-family: 'Noto Sans KR', sans-serif;
+      transition: background-color 0.3s ease;
+    }
+    button:hover {
+      background: #45a049;
+    }
+    #previewArea {
+      margin: 20px auto;
+      padding: 20px;
+      min-height: 300px;
+      max-width: 80vw;
+      border: 2px dashed #555;
+      background: black;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      border-radius: 10px;
+    }
+    #previewImage {
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+      border-radius: 10px;
+      width: 50%;
+    }
+    #displayArea {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      height: 100vh;
+      width: 100vw;
+      justify-content: center;
+      align-items: center;
+      background: black;
+      z-index: 1000;
+      cursor: pointer;
+    }
+    #outputImage {
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+      width: 50%;
+    }
+    #orText {
+      margin: 20px 0;
+      font-weight: 700;
+      color: white;
+      font-size: 18px;
+      user-select: none;
+    }
+    label[for="bgColor"] {
+      margin-top: 20px;
+      display: inline-block;
+      font-weight: 600;
+      font-size: 16px;
+    }
+  </style>
+</head>
+<body>
+  <div id="inputArea">
+    <h1>Full Image</h1>
+
+    <label for="imgUrl">Image URL:</label><br />
+    <input type="text" id="imgUrl" placeholder="Enter image URL" oninput="updatePreview()" />
+
+    <div id="orText">OR</div>
+
+    <label id="fileLabel" for="imgFile">Choose File</label>
+    <input type="file" id="imgFile" accept="image/*" onchange="handleFileUpload(event)" />
+    <span id="fileName">No file chosen</span>
+    <br />
+
+    <label for="imgSize">Image Size (%):</label>
+    <input type="number" id="imgSize" value="50" min="1" max="100" onchange="updateSize()" />
+    <br />
+
+    <label for="bgColor">Background Color:</label><br />
+    <input type="color" id="bgColor" value="#000000" onchange="updateBgColor()" />
+    <br />
+
+    <button onclick="showImage()">Show Full Screen</button>
+  </div>
+
+  <div id="previewArea">
+    <img id="previewImage" src="" alt="Preview Here" />
+  </div>
+
+  <div id="displayArea" onclick="exitFullScreen()">
+    <img id="outputImage" src="" alt="Full Screen Image" />
+  </div>
+
+  <script>
+    let currentImageSrc = "";
+    let currentSize = 50;
+    let currentBgColor = "#000000";
+
+    function updatePreview() {
+      const url = document.getElementById("imgUrl").value.trim();
+      const previewImage = document.getElementById("previewImage");
+      const fileInput = document.getElementById("imgFile");
+      const fileNameSpan = document.getElementById("fileName");
+
+      if (url) {
+        previewImage.src = url;
+        currentImageSrc = url;
+        fileInput.value = "";
+        fileNameSpan.textContent = "No file chosen";
+      } else if (!fileInput.files.length) {
+        previewImage.src = "";
+        currentImageSrc = "";
+        fileNameSpan.textContent = "No file chosen";
+      }
+    }
+
+    function handleFileUpload(event) {
+      const file = event.target.files[0];
+      const fileNameSpan = document.getElementById("fileName");
+
+      if (file) {
+        fileNameSpan.textContent = file.name;
+        const reader = new FileReader();
+        reader.onload = function(e) {
+          const previewImage = document.getElementById("previewImage");
+          previewImage.src = e.target.result;
+          currentImageSrc = e.target.result;
+          document.getElementById("imgUrl").value = "";
+        };
+        reader.readAsDataURL(file);
+      } else {
+        fileNameSpan.textContent = "No file chosen";
+        currentImageSrc = "";
+        document.getElementById("previewImage").src = "";
+      }
+    }
+
+    function updateSize() {
+      let sizeInput = parseInt(document.getElementById("imgSize").value);
+      if (isNaN(sizeInput) || sizeInput < 1) sizeInput = 1;
+      if (sizeInput > 100) sizeInput = 100;
+      document.getElementById("imgSize").value = sizeInput;
+
+      currentSize = sizeInput;
+
+      document.getElementById("previewImage").style.width = sizeInput + "%";
+      document.getElementById("outputImage").style.width = sizeInput + "%";
+    }
+
+    function updateBgColor() {
+      currentBgColor = document.getElementById("bgColor").value;
+
+      document.getElementById("previewArea").style.background = currentBgColor;
+      document.getElementById("displayArea").style.background = currentBgColor;
+    }
+
+    function showImage() {
+      if (!currentImageSrc) {
+        alert("Please enter an image URL or upload a file!");
+        return;
+      }
+
+      const displayArea = document.getElementById("displayArea");
+      const outputImage = document.getElementById("outputImage");
+
+      outputImage.src = currentImageSrc;
+      outputImage.style.width = currentSize + "%";
+
+      displayArea.style.background = currentBgColor;
+      displayArea.style.display = "flex";
+      document.getElementById("inputArea").style.display = "none";
+      document.getElementById("previewArea").style.display = "none";
+
+      if (document.documentElement.requestFullscreen) {
+        document.documentElement.requestFullscreen().catch(err => console.error("Fullscreen request failed:", err));
+      } else if (document.documentElement.webkitRequestFullscreen) {
+        document.documentElement.webkitRequestFullscreen();
+      } else if (document.documentElement.msRequestFullscreen) {
+        document.documentElement.msRequestFullscreen();
+      }
+    }
+
+    function exitFullScreen() {
+      if (document.fullscreenElement || document.webkitFullscreenElement || document.msFullscreenElement) {
+        if (document.exitFullscreen) {
+          document.exitFullscreen();
+        } else if (document.webkitExitFullscreen) {
+          document.webkitExitFullscreen();
+        } else if (document.msExitFullscreen) {
+          document.msExitFullscreen();
+        }
+      }
+      const displayArea = document.getElementById("displayArea");
+      displayArea.style.display = "none";
+      document.getElementById("inputArea").style.display = "block";
+      document.getElementById("previewArea").style.display = "flex";
+    }
+
+    document.addEventListener("fullscreenchange", () => {
+      if (!document.fullscreenElement && !document.webkitFullscreenElement && !document.msFullscreenElement) {
+        exitFullScreen();
+      }
+    });
+    document.addEventListener("webkitfullscreenchange", () => {
+      if (!document.webkitFullscreenElement) {
+        exitFullScreen();
+      }
+    });
+    document.addEventListener("msfullscreenchange", () => {
+      if (!document.msFullscreenElement) {
+        exitFullScreen();
+      }
+    });
+
+    window.onload = () => {
+      updateSize();
+      updateBgColor();
+      const previewImage = document.getElementById("previewImage");
+      previewImage.alt = "Preview Here";
+      previewImage.src = "";
+    };
+  </script>
+</body>
+</html>
